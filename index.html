@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>TaskUp – Remember it. Organize it. Finish it. Go play.</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdf6ec;
+    --card: #fff;
+    --card2: #f5f0e8;
+    --accent: #f4623a;
+    --accent2: #f9a825;
+    --accent3: #2cb67d;
+    --accent4: #5c6bc0;
+    --text: #1e1b2e;
+    --muted: #7c7a8e;
+    --radius: 20px;
+    --radius-sm: 12px;
+    --sketch: #1e1b2e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito Sans', sans-serif;
+    background: #e8e0d5;
+    background-image: 
+      radial-gradient(circle at 20% 20%, rgba(244,98,58,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(92,107,192,0.08) 0%, transparent 50%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .phone {
+    width: 375px;
+    min-height: 720px;
+    background: var(--bg);
+    border-radius: 40px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 
+      0 40px 80px rgba(0,0,0,0.2),
+      0 0 0 2px rgba(0,0,0,0.08),
+      4px 4px 0 rgba(0,0,0,0.12);
+  }
+
+  /* Doodle SVG decorations */
+  .doodle-corner {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0.12;
+  }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    min-height: 720px;
+    padding: 48px 28px 36px;
+    animation: fadeIn 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .screen.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Sketchy card border using SVG filter */
+  .sketch-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 12px;
+    position: relative;
+    box-shadow: 3px 3px 0 rgba(30,27,46,0.12);
+    border: 2px solid rgba(30,27,46,0.12);
+  }
+
+  .sketch-card::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: calc(var(--radius) + 2px);
+    border: 2px solid transparent;
+    background: none;
+    pointer-events: none;
+  }
+
+  h1 {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 30px;
+    line-height: 1.2;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+  h2 {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    line-height: 1.3;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  p {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .highlight { color: var(--accent); }
+  .highlight2 { color: var(--accent2); }
+  .highlight3 { color: var(--accent3); }
+  .highlight4 { color: var(--accent4); }
+
+  .tagline {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 20px;
+    color: var(--accent);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Underline doodle on tagline */
+  .tagline-wrap {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 20px;
+  }
+  .tagline-wrap svg {
+    position: absolute;
+    bottom: -6px;
+    left: 0;
+    width: 100%;
+  }
+
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    border: 2.5px solid var(--text);
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+    text-align: center;
+    box-shadow: 3px 3px 0 rgba(30,27,46,0.85);
+  }
+  .btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 rgba(30,27,46,0.85);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+  .btn-secondary {
+    background: var(--card2);
+    color: var(--text);
+  }
+  .btn-green {
+    background: var(--accent3);
+    color: white;
+  }
+  .btn-blue {
+    background: var(--accent4);
+    color: white;
+  }
+
+  /* Voice button */
+  .voice-btn {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 auto;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    color: white;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 4px 4px 0 rgba(30,27,46,0.85), 0 0 0 0 rgba(244,98,58,0.3);
+    animation: pulse 2.5s infinite;
+  }
+  .voice-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 rgba(30,27,46,0.85);
+  }
+  @keyframes pulse {
+    0% { box-shadow: 4px 4px 0 rgba(30,27,46,0.85), 0 0 0 0 rgba(244,98,58,0.35); }
+    60% { box-shadow: 4px 4px 0 rgba(30,27,46,0.85), 0 0 0 18px rgba(244,98,58,0); }
+    100% { box-shadow: 4px 4px 0 rgba(30,27,46,0.85), 0 0 0 0 rgba(244,98,58,0); }
+  }
+  .mic-icon { font-size: 40px; }
+
+  /* Option buttons */
+  .option-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .option-btn {
+    background: var(--card2);
+    border: 2px solid rgba(30,27,46,0.15);
+    border-radius: var(--radius-sm);
+    padding: 14px 10px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    box-shadow: 2px 2px 0 rgba(30,27,46,0.1);
+  }
+  .option-btn:hover {
+    border-color: var(--accent);
+    background: rgba(244,98,58,0.06);
+  }
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: rgba(244,98,58,0.1);
+    color: var(--accent);
+    box-shadow: 2px 2px 0 var(--accent);
+  }
+  .option-btn .emoji { font-size: 22px; display: block; margin-bottom: 6px; }
+
+  /* Task items */
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1.5px dashed rgba(30,27,46,0.1);
+  }
+  .task-item:last-child { border-bottom: none; }
+  .task-check {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: 2.5px solid var(--text);
+    flex-shrink: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    background: white;
+  }
+  .task-check.done {
+    background: var(--accent3);
+    border-color: var(--accent3);
+    color: white;
+    font-size: 14px;
+    font-weight: 900;
+  }
+  .task-label { flex: 1; font-weight: 700; font-size: 15px; color: var(--text); }
+  .task-due { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .task-label.done-text { text-decoration: line-through; color: var(--muted); }
+
+  /* Day labels */
+  .day-label {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 14px 0 6px;
+  }
+
+  /* Streak badge */
+  .streak-badge {
+    background: var(--accent2);
+    border: 2px solid var(--text);
+    border-radius: 50px;
+    padding: 6px 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 14px;
+    color: var(--text);
+    box-shadow: 2px 2px 0 rgba(30,27,46,0.2);
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    background: rgba(30,27,46,0.08);
+    border-radius: 50px;
+    height: 10px;
+    margin: 10px 0;
+    overflow: hidden;
+    border: 1.5px solid rgba(30,27,46,0.1);
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, var(--accent3), var(--accent2));
+    transition: width 0.5s ease;
+  }
+
+  /* Confirm bubble */
+  .bubble {
+    background: rgba(244,98,58,0.07);
+    border: 2px dashed rgba(244,98,58,0.4);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin: 16px 0;
+  }
+  .bubble-text {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.8;
+  }
+
+  .spacer { flex: 1; }
+
+  /* Celebration */
+  .celebrate { text-align: center; padding: 16px 0; }
+  .celebrate .big-emoji { font-size: 72px; margin-bottom: 12px; display: block; animation: bounce 0.6s ease; }
+  @keyframes bounce {
+    0% { transform: scale(0.5); }
+    70% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+
+  .back-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 0;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 28px 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .nav-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(30,27,46,0.15);
+    transition: all 0.3s;
+  }
+  .dot.active { background: var(--accent); width: 18px; border-radius: 3px; }
+
+  .text-input {
+    background: white;
+    border: 2px solid rgba(30,27,46,0.18);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 15px;
+    width: 100%;
+    margin: 10px 0;
+    box-shadow: 2px 2px 0 rgba(30,27,46,0.08);
+  }
+  .text-input:focus { outline: none; border-color: var(--accent); }
+
+  /* Week grid */
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin: 14px 0;
+  }
+  .week-day {
+    background: white;
+    border: 2px solid rgba(30,27,46,0.12);
+    border-radius: 12px;
+    padding: 10px 4px;
+    text-align: center;
+    box-shadow: 2px 2px 0 rgba(30,27,46,0.08);
+  }
+  .week-day.today {
+    border-color: var(--accent);
+    box-shadow: 2px 2px 0 var(--accent);
+  }
+  .week-day .day-name {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .week-day .task-count {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 20px;
+    color: var(--text);
+  }
+  .week-day .day-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin: 3px auto 0;
+  }
+
+  /* Coach tip */
+  .coach-tip {
+    background: rgba(44,182,125,0.08);
+    border: 2px dashed rgba(44,182,125,0.4);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin: 10px 0;
+  }
+  .coach-tip p { color: var(--accent3); font-weight: 700; font-size: 14px; }
+
+  /* Doodle stars/sparkles scattered */
+  .doodle-scatter {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  /* Divider */
+  .or-divider {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    margin: 10px 0;
+    position: relative;
+  }
+  .or-divider::before, .or-divider::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 38%;
+    height: 1.5px;
+    background: rgba(30,27,46,0.1);
+  }
+  .or-divider::before { left: 0; }
+  .or-divider::after { right: 0; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <!-- SCREEN 1: Intro -->
+  <div class="screen active" id="screen1">
+    <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+
+    <!-- Doodle decorations -->
+    <svg class="doodle-scatter" style="top:55px;right:24px;width:60px;opacity:0.18" viewBox="0 0 60 60">
+      <path d="M30 5 L32 22 L48 18 L36 30 L48 42 L32 38 L30 55 L28 38 L12 42 L24 30 L12 18 L28 22 Z" fill="none" stroke="#f4623a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <svg class="doodle-scatter" style="bottom:140px;right:18px;width:40px;opacity:0.15" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="16" fill="none" stroke="#5c6bc0" stroke-width="2.5" stroke-dasharray="4 3"/>
+    </svg>
+    <svg class="doodle-scatter" style="bottom:200px;left:14px;width:36px;opacity:0.15" viewBox="0 0 36 36">
+      <path d="M18 4 L20 14 L30 10 L24 18 L30 26 L20 22 L18 32 L16 22 L6 26 L12 18 L6 10 L16 14 Z" fill="none" stroke="#f9a825" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+
+    <div style="margin-top: 28px;">
+      <div class="tagline-wrap">
+        <div class="tagline">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 3L16 10L23 8L18 14L23 20L16 18L14 25L12 18L5 20L10 14L5 8L12 10Z" fill="#f4623a" stroke="#f4623a" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          TaskUp
+        </div>
+        <svg viewBox="0 0 120 8" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:absolute;bottom:-4px;left:0;width:90px">
+          <path d="M2 5 Q30 2 60 5 Q90 8 118 4" stroke="#f4623a" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        </svg>
+      </div>
+
+      <h1 style="margin-top:18px;">Remember it.<br>Organize it.<br>Finish it.<br><span class="highlight">Go play. 🎮</span></h1>
+      <p style="margin-top: 12px; margin-bottom: 24px;">We help you keep track of everything – so nothing sneaks up on you and you can get to your free time.</p>
+
+      <div class="sketch-card">
+        <h2 style="font-size:16px; margin-bottom:14px;">When do you usually do homework? ⏰</h2>
+        <div class="option-grid">
+          <button class="option-btn" onclick="selectOption(this)">
+            <span class="emoji">🏠</span>
+            Right after school
+          </button>
+          <button class="option-btn" onclick="selectOption(this)">
+            <span class="emoji">🌤️</span>
+            Late afternoon
+          </button>
+          <button class="option-btn" onclick="selectOption(this)">
+            <span class="emoji">🌙</span>
+            After dinner
+          </button>
+          <button class="option-btn" onclick="selectOption(this)">
+            <span class="emoji">🤷</span>
+            It depends
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="btn btn-primary" onclick="goTo('screen2')">Let's do this →</button>
+  </div>
+
+  <!-- SCREEN 2: Voice capture -->
+  <div class="screen" id="screen2">
+    <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+    <button class="back-btn" onclick="goTo('screen1')">← Back</button>
+
+    <!-- Doodle decorations -->
+    <svg class="doodle-scatter" style="top:70px;right:20px;width:50px;opacity:0.15" viewBox="0 0 50 50">
+      <path d="M10 25 Q25 5 40 25 Q25 45 10 25Z" fill="none" stroke="#5c6bc0" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <svg class="doodle-scatter" style="bottom:160px;left:16px;width:44px;opacity:0.13" viewBox="0 0 44 44">
+      <rect x="6" y="6" width="32" height="32" rx="6" fill="none" stroke="#2cb67d" stroke-width="2.5" stroke-dasharray="5 3"/>
+    </svg>
+
+    <div class="nav-dots">
+      <div class="dot active"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+
+    <h2>What homework, assignments,<br>or activities do you have? 📚</h2>
+    <p style="margin-bottom: 28px;">Tap the mic and say it out loud – homework, practice, lessons, whatever. I'll log it all for you.</p>
+
+    <div style="text-align:center; margin: 16px 0 24px;">
+      <button class="voice-btn" onclick="simulateVoice()">
+        <span class="mic-icon">🎙️</span>
+        Tap to talk
+      </button>
+      <p style="margin-top:14px; font-size:13px; color:var(--muted);">"Math worksheet due tomorrow,<br>piano practice, history essay due Friday"</p>
+    </div>
+
+    <div class="or-divider">or type it</div>
+    <input class="text-input" type="text" placeholder="e.g. Math worksheet due tomorrow..." id="taskInput">
+
+    <div class="spacer"></div>
+    <button class="btn btn-primary" onclick="goTo('screen3')">Got it →</button>
+  </div>
+
+  <!-- SCREEN 3: Confirm -->
+  <div class="screen" id="screen3">
+    <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+    <button class="back-btn" onclick="goTo('screen2')">← Back</button>
+
+    <div class="nav-dots">
+      <div class="dot"></div><div class="dot active"></div><div class="dot"></div>
+    </div>
+
+    <h2>Here's what I got 👂</h2>
+    <p style="margin-bottom:4px;">Does this look right?</p>
+
+    <div class="bubble">
+      <div class="bubble-text">
+        📐 Math worksheet – due <span class="highlight2">Tomorrow</span><br>
+        📖 History essay – due <span class="highlight">Friday</span>
+      </div>
+    </div>
+
+    <!-- Doodle checkmark decoration -->
+    <svg style="position:absolute;right:28px;top:200px;width:36px;opacity:0.12" viewBox="0 0 36 36">
+      <path d="M6 18 L14 26 L30 10" fill="none" stroke="#2cb67d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+
+    <p style="font-size:14px; margin-bottom:20px;">I'll figure out the best time for you to work on these.</p>
+
+    <button class="btn btn-secondary" onclick="goTo('screen2')" style="margin-bottom:10px;">← Not quite right</button>
+    <button class="btn btn-primary" onclick="goTo('screen4')">Yep, that's it! →</button>
+
+    <div class="spacer"></div>
+  </div>
+
+  <!-- SCREEN 4: Week view + schedule -->
+  <div class="screen" id="screen4">
+    <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+    <button class="back-btn" onclick="goTo('screen3')">← Back</button>
+
+    <!-- Doodle star -->
+    <svg class="doodle-scatter" style="top:60px;right:22px;width:44px;opacity:0.16" viewBox="0 0 44 44">
+      <path d="M22 4 L24 17 L37 14 L28 22 L37 30 L24 27 L22 40 L20 27 L7 30 L16 22 L7 14 L20 17 Z" fill="none" stroke="#f9a825" stroke-width="2.5" stroke-linejoin="round"/>
+    </svg>
+
+    <div class="nav-dots">
+      <div class="dot"></div><div class="dot"></div><div class="dot active"></div>
+    </div>
+
+    <h2>Here's your plan 📅</h2>
+    <p style="margin-bottom:14px;">I broke things up so it's not all last minute. You can move stuff anytime.</p>
+
+    <div class="week-grid">
+      <div class="week-day today">
+        <div class="day-name">Mon</div>
+        <div class="task-count">1</div>
+        <div class="day-dot"></div>
+      </div>
+      <div class="week-day">
+        <div class="day-name">Tue</div>
+        <div class="task-count">1</div>
+        <div class="day-dot"></div>
+      </div>
+      <div class="week-day">
+        <div class="day-name">Wed</div>
+        <div class="task-count">0</div>
+      </div>
+      <div class="week-day">
+        <div class="day-name">Thu</div>
+        <div class="task-count">1</div>
+        <div class="day-dot"></div>
+      </div>
+      <div class="week-day">
+        <div class="day-name">Fri</div>
+        <div class="task-count">1</div>
+        <div class="day-dot"></div>
+      </div>
+    </div>
+
+    <div class="day-label">Today – Monday</div>
+    <div class="sketch-card" style="padding:12px 16px;">
+      <div class="task-item">
+        <div class="task-check" onclick="toggleTask(this)"></div>
+        <div>
+          <div class="task-label">📐 Math worksheet</div>
+          <div class="task-due">Due tomorrow · ~20 min</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-label">Tomorrow – Tuesday</div>
+    <div class="sketch-card" style="padding:12px 16px;">
+      <div class="task-item">
+        <div class="task-check" onclick="toggleTask(this)"></div>
+        <div>
+          <div class="task-label">📖 Start history essay</div>
+          <div class="task-due">Due Friday · ~25 min</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="btn btn-green" onclick="goTo('screen5')">Looks good! ✓</button>
+  </div>
+
+  <!-- SCREEN 5: Home / Today's tasks -->
+  <div class="screen" id="screen5">
+    <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+
+    <!-- Doodle squiggle top right -->
+    <svg class="doodle-scatter" style="top:50px;right:20px;width:55px;opacity:0.13" viewBox="0 0 55 55">
+      <path d="M10 44 Q20 10 28 28 Q36 46 45 12" fill="none" stroke="#5c6bc0" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-top:10px; margin-bottom:18px;">
+      <div>
+        <div class="tagline" style="font-size:16px; margin-bottom:2px;">
+          <svg width="20" height="20" viewBox="0 0 28 28" fill="none"><path d="M14 3L16 10L23 8L18 14L23 20L16 18L14 25L12 18L5 20L10 14L5 8L12 10Z" fill="#f4623a" stroke="#f4623a" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          TaskUp
+        </div>
+        <h2 style="margin-bottom:0; font-size:20px;">Today's tasks 👋</h2>
+      </div>
+      <div class="streak-badge">🔥 3 days</div>
+    </div>
+
+    <div style="margin-bottom:6px;">
+      <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:4px;">
+        <span style="color:var(--muted);">Progress today</span>
+        <span class="highlight3" id="progressLabel">1 of 2 done</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-fill" style="width:50%" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="sketch-card" style="padding:12px 16px; margin-top:6px;">
+      <div class="task-item">
+        <div class="task-check done" onclick="toggleTaskHome(this)" id="check1">✓</div>
+        <div>
+          <div class="task-label done-text" id="label1">📐 Math worksheet</div>
+          <div class="task-due">Due tomorrow · ~20 min</div>
+        </div>
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleTaskHome(this)" id="check2"></div>
+        <div>
+          <div class="task-label" id="label2">📖 Start history essay</div>
+          <div class="task-due">Due Friday · ~25 min</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="coach-tip">
+      <p>💬 Finish your history essay start today and you're completely free for the night. 🤙</p>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="btn btn-secondary" onclick="goTo('screen6')" style="margin-bottom:10px;">+ Add more tasks</button>
+    <button class="btn btn-primary" onclick="goTo('screen7')">I finished everything! 🎉</button>
+  </div>
+
+  <!-- SCREEN 6: Add more -->
+  <div class="screen" id="screen6">
+    <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+    <button class="back-btn" onclick="goTo('screen5')">← Back</button>
+
+    <h2>What else do you have? 🎒</h2>
+    <p style="margin-bottom:28px;">Any other homework, tests, or upcoming stuff?</p>
+
+    <div style="text-align:center; margin:16px 0 24px;">
+      <button class="voice-btn" onclick="simulateVoice2()">
+        <span class="mic-icon">🎙️</span>
+        Tap to talk
+      </button>
+    </div>
+
+    <div class="or-divider">or type it</div>
+    <input class="text-input" type="text" placeholder="e.g. Science quiz Thursday...">
+
+    <div class="spacer"></div>
+    <button class="btn btn-primary" onclick="goTo('screen5')">Add it →</button>
+  </div>
+
+  <!-- SCREEN 7: Celebration -->
+  <div class="screen" id="screen7">
+    <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+
+    <!-- Doodle confetti -->
+    <svg class="doodle-scatter" style="top:60px;left:20px;width:50px;opacity:0.2" viewBox="0 0 50 50">
+      <path d="M10 10 L14 18 L8 22" fill="none" stroke="#f4623a" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M35 8 L38 16 L32 18" fill="none" stroke="#f9a825" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M20 36 L22 44 L16 44" fill="none" stroke="#2cb67d" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M40 32 L44 38 L38 40" fill="none" stroke="#5c6bc0" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <svg class="doodle-scatter" style="top:60px;right:20px;width:50px;opacity:0.2" viewBox="0 0 50 50">
+      <circle cx="12" cy="14" r="4" fill="none" stroke="#f4623a" stroke-width="2.5"/>
+      <circle cx="38" cy="10" r="3" fill="none" stroke="#f9a825" stroke-width="2.5"/>
+      <circle cx="30" cy="36" r="5" fill="none" stroke="#2cb67d" stroke-width="2.5"/>
+    </svg>
+
+    <div class="spacer"></div>
+    <div class="celebrate">
+      <span class="big-emoji">🎉</span>
+      <h1>You crushed it!</h1>
+      <p style="margin:12px 0 20px; font-size:16px; color:var(--muted);">Everything's done. Go enjoy your free time – you actually earned it.</p>
+      <div class="streak-badge" style="margin: 0 auto 20px; display:inline-flex;">🔥 4 day streak!</div>
+      <div class="sketch-card" style="text-align:left; margin-top:10px;">
+        <p style="font-size:14px; color:var(--muted); font-weight:600;">📲 We'll check in with you tomorrow after school so you're always one step ahead.</p>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn btn-secondary" onclick="goTo('screen8')" style="margin-bottom:10px;">🏅 My accomplishments</button>
+    <button class="btn btn-primary" onclick="goTo('screen5')">← Back to tasks</button>
+  </div>
+  <div class="screen" id="screen8">
+    <div class="status-bar"><span>9:41</span><span>●●●</span></div>
+    <button class="back-btn" onclick="goTo('screen5')">← Back</button>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <h2 style="margin-bottom:0;">Your wins 🏅</h2>
+      <div class="streak-badge">🔥 3 days</div>
+    </div>
+    <p style="margin-bottom:18px;">Look at everything you've knocked out.</p>
+    <div class="day-label">This week</div>
+    <div class="sketch-card" style="padding:12px 16px;">
+      <div class="task-item">
+        <div class="task-check done">✓</div>
+        <div><div class="task-label done-text">📐 Math worksheet</div><div class="task-due">Finished Monday</div></div>
+      </div>
+      <div class="task-item">
+        <div class="task-check done">✓</div>
+        <div><div class="task-label done-text">🎹 Piano practice</div><div class="task-due">Finished Monday</div></div>
+      </div>
+      <div class="task-item">
+        <div class="task-check done">✓</div>
+        <div><div class="task-label done-text">📖 History essay</div><div class="task-due">Finished Thursday</div></div>
+      </div>
+    </div>
+    <div class="day-label">Last week</div>
+    <div class="sketch-card" style="padding:12px 16px;">
+      <div class="task-item">
+        <div class="task-check done">✓</div>
+        <div><div class="task-label done-text">🔬 Science quiz prep</div><div class="task-due">Finished Tuesday</div></div>
+      </div>
+      <div class="task-item">
+        <div class="task-check done">✓</div>
+        <div><div class="task-label done-text">⚽ Soccer practice</div><div class="task-due">Finished Wednesday</div></div>
+      </div>
+    </div>
+    <div class="coach-tip" style="margin-top:8px;">
+      <p>🎯 5 things done in 2 weeks. Badges coming soon – keep it up!</p>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn btn-primary" onclick="goTo('screen5')">← Back to today</button>
+  </div>
+
+</div>
+
+<script>
+  function goTo(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function selectOption(btn) {
+    btn.closest('.option-grid').querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  function simulateVoice() {
+    const btn = document.querySelector('#screen2 .voice-btn');
+    btn.style.background = '#e53935';
+    btn.innerHTML = '<span class="mic-icon">🔴</span><span style="font-size:13px;font-weight:800;color:white;">Listening...</span>';
+    setTimeout(() => {
+      btn.style.background = 'var(--accent)';
+      btn.innerHTML = '<span class="mic-icon">🎙️</span><span style="font-size:13px;">Tap to talk</span>';
+      document.getElementById('taskInput').value = 'Math worksheet due tomorrow, history essay due Friday';
+    }, 2000);
+  }
+
+  function simulateVoice2() {
+    const btn = document.querySelector('#screen6 .voice-btn');
+    btn.style.background = '#e53935';
+    btn.innerHTML = '<span class="mic-icon">🔴</span><span style="font-size:13px;font-weight:800;color:white;">Listening...</span>';
+    setTimeout(() => {
+      btn.style.background = 'var(--accent)';
+      btn.innerHTML = '<span class="mic-icon">🎙️</span><span style="font-size:13px;">Tap to talk</span>';
+    }, 2000);
+  }
+
+  function toggleTask(el) {
+    el.classList.toggle('done');
+    el.textContent = el.classList.contains('done') ? '✓' : '';
+  }
+
+  let doneCount = 1;
+  const total = 2;
+
+  function toggleTaskHome(el) {
+    const isDone = el.classList.toggle('done');
+    el.textContent = isDone ? '✓' : '';
+    const label = el.closest('.task-item').querySelector('.task-label');
+    isDone ? label.classList.add('done-text') : label.classList.remove('done-text');
+    doneCount = document.querySelectorAll('#screen5 .task-check.done').length;
+    const pct = (doneCount / total) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = doneCount + ' of ' + total + ' done';
+  }
+</script>
+</body>
+</html>
